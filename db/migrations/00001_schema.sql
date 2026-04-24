@@ -87,7 +87,7 @@ CREATE TABLE departments (
 
 CREATE TABLE employees (
     id              SERIAL PRIMARY KEY,
-    department_id   INT REFERENCES departments(id),
+    department_id   INT NOT NULL REFERENCES departments(id),
     last_name       TEXT NOT NULL
 );
 
