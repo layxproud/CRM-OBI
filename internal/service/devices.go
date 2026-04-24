@@ -7,7 +7,7 @@ import (
 	"errors"
 )
 
-var ErrNotFound = errors.New("device not found")
+var ErrNotFound = errors.New("not found")
 
 type DeviceService struct {
 	repo *repository.DeviceRepository

@@ -34,6 +34,10 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	dictSvc := service.NewDictionaryService(dictRepo)
 	dictHandler := NewDictionaryHandler(dictSvc)
 
+	deptRepo := repository.NewDepartmentRepository(db)
+	deptSvc := service.NewDepartmentService(deptRepo)
+	deptHandler := NewDepartmentHandler(deptSvc)
+
 	if cfg.Env != "production" {
 		r.Get("/swagger/*", httpSwagger.WrapHandler)
 	}
@@ -45,7 +49,10 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 		r.Use(middleware.Authenticate(cfg.JWTSecret))
 		r.Use(middleware.RequireAdmin)
 
-		r.Get("/api/dictionaries", dictHandler.GetAll)
+		r.Get("/api/dictionaries", dictHandler.GetDictionaries)
+
+		r.Get("/api/departments", deptHandler.GetDepartments)
+		r.Post("/api/departments", deptHandler.PostDepartments)
 	})
 
 	return r

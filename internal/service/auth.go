@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"crm-obi/internal/model"
+	"crm-obi/internal/repository"
 	"errors"
 	"fmt"
 	"time"
@@ -13,16 +14,12 @@ import (
 
 var ErrUnauthorized = errors.New("invalid credentials")
 
-type AuthRepository interface {
-	GetUserByUsername(ctx context.Context, username string) (*model.User, error)
-}
-
 type AuthService struct {
-	repo      AuthRepository
+	repo      *repository.AuthRepository
 	jwtSecret string
 }
 
-func NewAuthService(repo AuthRepository, jwtSecret string) *AuthService {
+func NewAuthService(repo *repository.AuthRepository, jwtSecret string) *AuthService {
 	return &AuthService{repo: repo, jwtSecret: jwtSecret}
 }
 

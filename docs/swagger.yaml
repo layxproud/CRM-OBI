@@ -6,6 +6,13 @@ definitions:
       description:
         type: string
     type: object
+  model.Department:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
   model.Device:
     properties:
       accounting_number:
@@ -82,6 +89,16 @@ definitions:
       token:
         type: string
     type: object
+  model.PostDepartmentRequest:
+    properties:
+      name:
+        type: string
+    type: object
+  model.PostDepartmentResponse:
+    properties:
+      id:
+        type: integer
+    type: object
 info:
   contact: {}
 paths:
@@ -106,6 +123,42 @@ paths:
       summary: Аутентификация
       tags:
       - auth
+  /api/departments:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Department'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Все отделы
+      tags:
+      - departments
+    post:
+      parameters:
+      - description: Название отдела
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostDepartmentRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.PostDepartmentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Все отделы
+      tags:
+      - departments
   /api/devices:
     get:
       parameters:

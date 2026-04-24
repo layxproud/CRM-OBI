@@ -15,7 +15,7 @@ func NewDictionaryRepository(db *sql.DB) *DictionaryRepository {
 	return &DictionaryRepository{db: db}
 }
 
-func (r *DictionaryRepository) GetAll(ctx context.Context) (*model.Dictionaries, error) {
+func (r *DictionaryRepository) GetDictionaries(ctx context.Context) (*model.Dictionaries, error) {
 	var d model.Dictionaries
 	var err error
 

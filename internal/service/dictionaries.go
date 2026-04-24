@@ -14,6 +14,6 @@ func NewDictionaryService(repo *repository.DictionaryRepository) *DictionaryServ
 	return &DictionaryService{repo: repo}
 }
 
-func (s *DictionaryService) GetAll(ctx context.Context) (*model.Dictionaries, error) {
-	return s.repo.GetAll(ctx)
+func (s *DictionaryService) GetDictionaries(ctx context.Context) (*model.Dictionaries, error) {
+	return s.repo.GetDictionaries(ctx)
 }
