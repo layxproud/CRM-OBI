@@ -15,6 +15,39 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Аутентификация",
+                "parameters": [
+                    {
+                        "description": "Логин и пароль",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.LoginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/model.LoginResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/devices": {
             "get": {
                 "summary": "Поиск устройств",
@@ -56,9 +89,41 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/api/dictionaries": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "dictionaries"
+                ],
+                "summary": "Все справочники",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/model.Dictionaries"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
+        "model.CodeDescription": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                }
+            }
+        },
         "model.Device": {
             "type": "object",
             "properties": {
@@ -112,6 +177,41 @@ const docTemplate = `{
                 }
             }
         },
+        "model.Dictionaries": {
+            "type": "object",
+            "properties": {
+                "device_statuses": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.CodeDescription"
+                    }
+                },
+                "device_types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.CodeDescription"
+                    }
+                },
+                "disk_types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.CodeDescription"
+                    }
+                },
+                "journal_types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.CodeDescription"
+                    }
+                },
+                "secrecy_levels": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.CodeDescription"
+                    }
+                }
+            }
+        },
         "model.ErrorResponse": {
             "type": "object",
             "properties": {
@@ -119,6 +219,32 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "model.LoginRequest": {
+            "type": "object",
+            "properties": {
+                "password": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.LoginResponse": {
+            "type": "object",
+            "properties": {
+                "token": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
         }
     }
 }`

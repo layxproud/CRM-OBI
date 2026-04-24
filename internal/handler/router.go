@@ -3,6 +3,7 @@ package handler
 import (
 	_ "crm-obi/docs"
 	"crm-obi/internal/config"
+	"crm-obi/internal/middleware"
 	"crm-obi/internal/repository"
 	"crm-obi/internal/service"
 	"database/sql"
@@ -21,15 +22,31 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	r.Use(chiMiddleware.RealIP)
 	r.Use(chiMiddleware.RequestID)
 
+	authRepo := repository.NewAuthRepository(db)
+	authSvc := service.NewAuthService(authRepo, cfg.JWTSecret)
+	authHandler := NewAuthHandler(authSvc)
+
 	deviceRepo := repository.NewDeviceRepository(db)
 	deviceSvc := service.NewDeviceService(deviceRepo)
 	deviceHandler := NewDeviceHandler(deviceSvc)
+
+	dictRepo := repository.NewDictionaryRepository(db)
+	dictSvc := service.NewDictionaryService(dictRepo)
+	dictHandler := NewDictionaryHandler(dictSvc)
 
 	if cfg.Env != "production" {
 		r.Get("/swagger/*", httpSwagger.WrapHandler)
 	}
 
-	r.Get("/api/devices", deviceHandler.GetDevice)
+	r.Post("/api/auth/login", authHandler.Login)
+	r.Get("/api/devices", deviceHandler.Search)
+
+	r.Group(func(r chi.Router) {
+		r.Use(middleware.Authenticate(cfg.JWTSecret))
+		r.Use(middleware.RequireAdmin)
+
+		r.Get("/api/dictionaries", dictHandler.GetAll)
+	})
 
 	return r
 }

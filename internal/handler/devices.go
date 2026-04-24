@@ -24,7 +24,7 @@ func NewDeviceHandler(s *service.DeviceService) *DeviceHandler {
 // @Success 	200 {array} model.Device
 // @Failure 	400 {object} model.ErrorResponse
 // @Router 		/api/devices [get]
-func (h *DeviceHandler) GetDevice(w http.ResponseWriter, r *http.Request) {
+func (h *DeviceHandler) Search(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	number := q.Get("accounting_number")
 	lastName := q.Get("last_name")

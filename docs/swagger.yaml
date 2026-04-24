@@ -1,4 +1,11 @@
 definitions:
+  model.CodeDescription:
+    properties:
+      code:
+        type: string
+      description:
+        type: string
+    type: object
   model.Device:
     properties:
       accounting_number:
@@ -35,14 +42,70 @@ definitions:
       status:
         type: string
     type: object
+  model.Dictionaries:
+    properties:
+      device_statuses:
+        items:
+          $ref: '#/definitions/model.CodeDescription'
+        type: array
+      device_types:
+        items:
+          $ref: '#/definitions/model.CodeDescription'
+        type: array
+      disk_types:
+        items:
+          $ref: '#/definitions/model.CodeDescription'
+        type: array
+      journal_types:
+        items:
+          $ref: '#/definitions/model.CodeDescription'
+        type: array
+      secrecy_levels:
+        items:
+          $ref: '#/definitions/model.CodeDescription'
+        type: array
+    type: object
   model.ErrorResponse:
     properties:
       error:
         type: string
     type: object
+  model.LoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    type: object
+  model.LoginResponse:
+    properties:
+      token:
+        type: string
+    type: object
 info:
   contact: {}
 paths:
+  /api/auth/login:
+    post:
+      parameters:
+      - description: Логин и пароль
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.LoginRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.LoginResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Аутентификация
+      tags:
+      - auth
   /api/devices:
     get:
       parameters:
@@ -70,4 +133,21 @@ paths:
           schema:
             $ref: '#/definitions/model.ErrorResponse'
       summary: Поиск устройств
+  /api/dictionaries:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Dictionaries'
+      security:
+      - BearerAuth: []
+      summary: Все справочники
+      tags:
+      - dictionaries
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"
