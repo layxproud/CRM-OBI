@@ -13,6 +13,7 @@ type Config struct {
 	DBUser     string
 	DBPassword string
 	JWTSecret  string
+	Env        string
 }
 
 func Load() (*Config, error) {
@@ -24,6 +25,7 @@ func Load() (*Config, error) {
 		DBUser:     os.Getenv("DB_USER"),
 		DBPassword: os.Getenv("DB_PASSWORD"),
 		JWTSecret:  os.Getenv("JWT_SECRET"),
+		Env:        os.Getenv("APP_ENV"),
 	}
 
 	if cfg.DBHost == "" ||

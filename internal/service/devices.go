@@ -7,7 +7,7 @@ import (
 	"errors"
 )
 
-var ErrDeviceNotFound = errors.New("device not found")
+var ErrNotFound = errors.New("device not found")
 
 type DeviceService struct {
 	repo *repository.DeviceRepository
@@ -24,8 +24,16 @@ func (s *DeviceService) GetByAccountingNumber(ctx context.Context, number string
 	}
 
 	if device == nil {
-		return nil, ErrDeviceNotFound
+		return nil, ErrNotFound
 	}
 
 	return device, nil
+}
+
+func (s *DeviceService) SearchByLastName(ctx context.Context, lastName string) ([]model.Device, error) {
+	return s.repo.SearchByLastName(ctx, lastName)
+}
+
+func (s *DeviceService) SearchByDepartment(ctx context.Context, deptID int) ([]model.Device, error) {
+	return s.repo.SearchByDepartment(ctx, deptID)
 }

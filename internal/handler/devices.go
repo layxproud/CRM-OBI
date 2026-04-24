@@ -2,43 +2,69 @@ package handler
 
 import (
 	"crm-obi/internal/service"
-	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"strconv"
 )
 
 type DeviceHandler struct {
-	service *service.DeviceService
+	svc *service.DeviceService
 }
 
 func NewDeviceHandler(s *service.DeviceService) *DeviceHandler {
-	return &DeviceHandler{service: s}
+	return &DeviceHandler{svc: s}
 }
 
 // GetDevice godoc
-// @Summary Получить устройство по учетному номеру
-// @Param accounting_number query string true "Accounting Number"
-// @Success 200 {object} model.Device
-// @Failure 404
-// @Router /api/devices [get]
+// @Summary 	Поиск устройств
+// @Param 		accounting_number 	query string false "Учетный номер"
+// @Param 		last_name 			query string false "Фамилия"
+// @Param 		department_id 		query string false "ID отдела"
+// @Success 	200 {array} model.Device
+// @Failure 	400 {object} model.ErrorResponse
+// @Router 		/api/devices [get]
 func (h *DeviceHandler) GetDevice(w http.ResponseWriter, r *http.Request) {
-	number := r.URL.Query().Get("accounting_number")
-	if number == "" {
-		http.Error(w, "missing accounting_number", http.StatusBadRequest)
-		return
-	}
+	q := r.URL.Query()
+	number := q.Get("accounting_number")
+	lastName := q.Get("last_name")
+	deptIdStr := q.Get("department_id")
 
-	device, err := h.service.GetByAccountingNumber(r.Context(), number)
-	if err != nil {
-		if errors.Is(err, service.ErrDeviceNotFound) {
-			http.Error(w, "not found", http.StatusNotFound)
+	switch {
+	case number != "":
+		device, err := h.svc.GetByAccountingNumber(r.Context(), number)
+		if err != nil {
+			if errors.Is(err, service.ErrNotFound) {
+				writeError(w, http.StatusNotFound, err)
+				return
+			}
+			writeError(w, http.StatusInternalServerError, err)
 			return
 		}
+		writeJSON(w, http.StatusOK, device)
 
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
+	case lastName != "":
+		devices, err := h.svc.SearchByLastName(r.Context(), lastName)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, devices)
+
+	case deptIdStr != "":
+		deptID, err := strconv.Atoi(deptIdStr)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, fmt.Errorf("department_id должен быть числом"))
+			return
+		}
+		devices, err := h.svc.SearchByDepartment(r.Context(), deptID)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, devices)
+
+	default:
+		writeError(w, http.StatusBadRequest, fmt.Errorf("укажите accounting_number, last_name или department_id"))
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(device)
 }

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	_ "crm-obi/docs"
 	"crm-obi/internal/config"
 	"crm-obi/internal/repository"
 	"crm-obi/internal/service"
@@ -24,7 +25,9 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	deviceSvc := service.NewDeviceService(deviceRepo)
 	deviceHandler := NewDeviceHandler(deviceSvc)
 
-	r.Get("/swagger/*", httpSwagger.WrapHandler)
+	if cfg.Env != "production" {
+		r.Get("/swagger/*", httpSwagger.WrapHandler)
+	}
 
 	r.Get("/api/devices", deviceHandler.GetDevice)
 

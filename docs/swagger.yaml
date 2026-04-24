@@ -1,0 +1,73 @@
+definitions:
+  model.Device:
+    properties:
+      accounting_number:
+        type: string
+      department_name:
+        type: string
+      device_type:
+        type: string
+      disk_type:
+        description: Диск
+        type: string
+      factory_number:
+        description: ЗМНИ
+        type: string
+      journal_entry_id:
+        type: integer
+      last_name:
+        type: string
+      mni_name:
+        description: МНИ
+        type: string
+      old_inventory_number:
+        type: string
+      pin:
+        type: integer
+      registered_at:
+        type: string
+      secrecy_level:
+        type: string
+      serial_number:
+        type: string
+      signed:
+        type: boolean
+      status:
+        type: string
+    type: object
+  model.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /api/devices:
+    get:
+      parameters:
+      - description: Учетный номер
+        in: query
+        name: accounting_number
+        type: string
+      - description: Фамилия
+        in: query
+        name: last_name
+        type: string
+      - description: ID отдела
+        in: query
+        name: department_id
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Device'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Поиск устройств
+swagger: "2.0"
