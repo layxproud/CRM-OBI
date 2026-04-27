@@ -53,7 +53,7 @@ func (h *EmployeeHandler) GetEmployees(w http.ResponseWriter, r *http.Request) {
 }
 
 // PostEmployee 	godoc
-// @Summary      	Все отделы
+// @Summary      	Добавление сотрудника
 // @Tags         	employees
 // @Security     	BearerAuth
 // @Param        	body  body      model.PostEmployeeRequest  true  "Данные о сотруднике"

@@ -18,6 +18,7 @@ func NewDictionaryHandler(svc *service.DictionaryService) *DictionaryHandler {
 // @Tags         dictionaries
 // @Security     BearerAuth
 // @Success      200  {object}  model.Dictionaries
+// @Failure 	 400  {object} 	model.ErrorResponse
 // @Router       /api/dictionaries [get]
 func (h *DictionaryHandler) GetDictionaries(w http.ResponseWriter, r *http.Request) {
 	dicts, err := h.svc.GetDictionaries(r.Context())

@@ -72,10 +72,40 @@ definitions:
           $ref: '#/definitions/model.CodeDescription'
         type: array
     type: object
+  model.Employee:
+    properties:
+      department_id:
+        type: integer
+      id:
+        type: integer
+      last_name:
+        type: string
+    type: object
   model.ErrorResponse:
     properties:
       error:
         type: string
+    type: object
+  model.Journal:
+    properties:
+      active_entries:
+        type: integer
+      id:
+        type: integer
+      journal_number:
+        type: string
+      journal_type:
+        type: string
+      journal_type_description:
+        type: string
+      last_entry_number:
+        type: integer
+      name:
+        type: string
+      ready_entries:
+        type: integer
+      total_entries:
+        type: integer
     type: object
   model.LoginRequest:
     properties:
@@ -97,6 +127,65 @@ definitions:
   model.PostDepartmentResponse:
     properties:
       id:
+        type: integer
+    type: object
+  model.PostDeviceRequest:
+    properties:
+      device_type:
+        type: string
+      disk_type:
+        description: DISK
+        type: string
+      employee_id:
+        type: integer
+      factory_number:
+        description: ZMNI
+        type: string
+      journal_id:
+        type: integer
+      name:
+        description: MNI
+        type: string
+      old_inventory_number:
+        type: string
+      password:
+        type: string
+      pin:
+        type: integer
+      secrecy_level:
+        type: string
+      serial_number:
+        type: string
+    type: object
+  model.PostEmployeeRequest:
+    properties:
+      department_id:
+        type: integer
+      last_name:
+        type: string
+    type: object
+  model.PostEmployeeResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  model.PostJournalRequest:
+    properties:
+      journal_number:
+        type: string
+      journal_type:
+        type: string
+      name:
+        type: string
+    type: object
+  model.PostJournalResponse:
+    properties:
+      id:
+        type: string
+    type: object
+  model.RegisterResponse:
+    properties:
+      device_id:
         type: integer
     type: object
 info:
@@ -132,6 +221,10 @@ paths:
             items:
               $ref: '#/definitions/model.Department'
             type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Все отделы
@@ -156,7 +249,7 @@ paths:
             $ref: '#/definitions/model.ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Все отделы
+      summary: Добавление отдела
       tags:
       - departments
   /api/devices:
@@ -186,6 +279,30 @@ paths:
           schema:
             $ref: '#/definitions/model.ErrorResponse'
       summary: Поиск устройств
+      tags:
+      - devices
+    post:
+      parameters:
+      - description: Данные об устройстве
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostDeviceRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.RegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Регистрация устройства
+      tags:
+      - devices
   /api/dictionaries:
     get:
       responses:
@@ -193,11 +310,120 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/model.Dictionaries'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
       security:
       - BearerAuth: []
       summary: Все справочники
       tags:
       - dictionaries
+  /api/employees:
+    get:
+      parameters:
+      - description: ID отдела
+        in: query
+        name: department_id
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Employee'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Поиск сотрудников
+      tags:
+      - employees
+    post:
+      parameters:
+      - description: Данные о сотруднике
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostEmployeeRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.PostEmployeeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавление сотрудника
+      tags:
+      - employees
+  /api/journals:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Journal'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Все журналы
+      tags:
+      - journals
+    post:
+      parameters:
+      - description: Данные о журнале
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostJournalRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.PostJournalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавление журнала
+      tags:
+      - journals
+  /api/journals/{id}/entries:
+    get:
+      parameters:
+      - description: ID журнала
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Device'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Записи конкретного журнала
+      tags:
+      - journals
 securityDefinitions:
   BearerAuth:
     in: header

@@ -15,8 +15,8 @@ INSERT INTO employees (department_id, last_name) VALUES
  
 -- Журналы (по одному на каждый тип)
 INSERT INTO journals (name, journal_number, journal_type) VALUES
-    ('Журнал учёта НС МНИ',  '10/001', 'NS_MNI'),
-    ('Журнал учёта ДСП МНИ', '10/002', 'DSP_MNI'),
+    ('Журнал учёта НС МНИ',  '10/001', 'MNI'),
+    ('Журнал учёта ДСП МНИ', '10/002', 'MNI'),
     ('Журнал учёта ЗМНИ',    '10/003', 'ZMNI'),
     ('Журнал учёта дисков',  '10/004', 'DISK');
  

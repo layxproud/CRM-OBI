@@ -32,7 +32,7 @@ func (h *DepartmentHandler) GetDepartments(w http.ResponseWriter, r *http.Reques
 }
 
 // PostDepartment 	godoc
-// @Summary      	Все отделы
+// @Summary      	Добавление отдела
 // @Tags         	departments
 // @Security     	BearerAuth
 // @Param        	body  body      model.PostDepartmentRequest  true  "Название отдела"

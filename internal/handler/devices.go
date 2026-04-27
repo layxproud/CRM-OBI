@@ -73,7 +73,7 @@ func (h *DeviceHandler) GetDevices(w http.ResponseWriter, r *http.Request) {
 }
 
 // PostDevice godoc
-// @Summary 	Регистрация устройств
+// @Summary 	Регистрация устройства
 // @Tags        devices
 // @Security    BearerAuth
 // @Param 		body body 		model.PostDeviceRequest true "Данные об устройстве"

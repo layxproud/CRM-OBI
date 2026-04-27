@@ -22,8 +22,7 @@ CREATE TABLE journal_types (
 );
 
 INSERT INTO journal_types VALUES
-    ('NS_MNI', 'НС МНИ'),
-    ('DSP_MNI', 'ДСП МНИ'),
+    ('MNI', 'МНИ'),
     ('ZMNI', 'ЗМНИ'),
     ('DISK', 'Оптические диски');
 
@@ -34,9 +33,9 @@ CREATE TABLE disk_types (
 );
 
 INSERT INTO disk_types VALUES
-    ('CD-R', 'CD-R'),
-    ('CD-RW', 'CD-RW'),
-    ('DVD-R', 'DVD-R'),
+    ('CD-R',   'CD-R'),
+    ('CD-RW',  'CD-RW'),
+    ('DVD-R',  'DVD-R'),
     ('DVD-RW', 'DVD-RW');
 
 -- Соответствие журнал-устройство
@@ -47,8 +46,7 @@ CREATE TABLE journal_type_device_type (
 );
 
 INSERT INTO journal_type_device_type VALUES
-    ('NS_MNI', 'MNI'),
-    ('DSP_MNI', 'MNI'),
+    ('MNI',  'MNI'),
     ('ZMNI', 'ZMNI'),
     ('DISK', 'DISK');
 

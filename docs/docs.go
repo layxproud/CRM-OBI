@@ -68,6 +68,12 @@ const docTemplate = `{
                                 "$ref": "#/definitions/model.Department"
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
                     }
                 }
             },
@@ -80,7 +86,7 @@ const docTemplate = `{
                 "tags": [
                     "departments"
                 ],
-                "summary": "Все отделы",
+                "summary": "Добавление отдела",
                 "parameters": [
                     {
                         "description": "Название отдела",
@@ -110,6 +116,9 @@ const docTemplate = `{
         },
         "/api/devices": {
             "get": {
+                "tags": [
+                    "devices"
+                ],
                 "summary": "Поиск устройств",
                 "parameters": [
                     {
@@ -148,6 +157,42 @@ const docTemplate = `{
                         }
                     }
                 }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "devices"
+                ],
+                "summary": "Регистрация устройства",
+                "parameters": [
+                    {
+                        "description": "Данные об устройстве",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.PostDeviceRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/model.RegisterResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
             }
         },
         "/api/dictionaries": {
@@ -166,6 +211,185 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/model.Dictionaries"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/employees": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "employees"
+                ],
+                "summary": "Поиск сотрудников",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID отдела",
+                        "name": "department_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/model.Employee"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "employees"
+                ],
+                "summary": "Добавление сотрудника",
+                "parameters": [
+                    {
+                        "description": "Данные о сотруднике",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.PostEmployeeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/model.PostEmployeeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/journals": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "journals"
+                ],
+                "summary": "Все журналы",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/model.Journal"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "journals"
+                ],
+                "summary": "Добавление журнала",
+                "parameters": [
+                    {
+                        "description": "Данные о журнале",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.PostJournalRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/model.PostJournalResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/journals/{id}/entries": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "journals"
+                ],
+                "summary": "Записи конкретного журнала",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID журнала",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/model.Device"
+                            }
                         }
                     }
                 }
@@ -283,11 +507,57 @@ const docTemplate = `{
                 }
             }
         },
+        "model.Employee": {
+            "type": "object",
+            "properties": {
+                "department_id": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "last_name": {
+                    "type": "string"
+                }
+            }
+        },
         "model.ErrorResponse": {
             "type": "object",
             "properties": {
                 "error": {
                     "type": "string"
+                }
+            }
+        },
+        "model.Journal": {
+            "type": "object",
+            "properties": {
+                "active_entries": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "journal_number": {
+                    "type": "string"
+                },
+                "journal_type": {
+                    "type": "string"
+                },
+                "journal_type_description": {
+                    "type": "string"
+                },
+                "last_entry_number": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "ready_entries": {
+                    "type": "integer"
+                },
+                "total_entries": {
+                    "type": "integer"
                 }
             }
         },
@@ -322,6 +592,96 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "model.PostDeviceRequest": {
+            "type": "object",
+            "properties": {
+                "device_type": {
+                    "type": "string"
+                },
+                "disk_type": {
+                    "description": "DISK",
+                    "type": "string"
+                },
+                "employee_id": {
+                    "type": "integer"
+                },
+                "factory_number": {
+                    "description": "ZMNI",
+                    "type": "string"
+                },
+                "journal_id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "description": "MNI",
+                    "type": "string"
+                },
+                "old_inventory_number": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "pin": {
+                    "type": "integer"
+                },
+                "secrecy_level": {
+                    "type": "string"
+                },
+                "serial_number": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.PostEmployeeRequest": {
+            "type": "object",
+            "properties": {
+                "department_id": {
+                    "type": "integer"
+                },
+                "last_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.PostEmployeeResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "model.PostJournalRequest": {
+            "type": "object",
+            "properties": {
+                "journal_number": {
+                    "type": "string"
+                },
+                "journal_type": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.PostJournalResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.RegisterResponse": {
+            "type": "object",
+            "properties": {
+                "device_id": {
                     "type": "integer"
                 }
             }
