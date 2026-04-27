@@ -18,6 +18,6 @@ func (s *DepartmentService) GetDepartments(ctx context.Context) ([]model.Departm
 	return s.repo.GetDepartments(ctx)
 }
 
-func (s *DepartmentService) PostDepartments(ctx context.Context, req model.PostDepartmentRequest) (*model.PostDepartmentResponse, error) {
-	return s.repo.PostDepartments(ctx, req)
+func (s *DepartmentService) PostDepartment(ctx context.Context, req model.PostDepartmentRequest) (*model.PostDepartmentResponse, error) {
+	return s.repo.PostDepartment(ctx, &req)
 }

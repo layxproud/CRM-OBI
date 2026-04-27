@@ -38,12 +38,16 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	deptSvc := service.NewDepartmentService(deptRepo)
 	deptHandler := NewDepartmentHandler(deptSvc)
 
+	employeeRepo := repository.NewEmployeeRepository(db)
+	employeeSvc := service.NewEmployeeService(employeeRepo)
+	employeeHandler := NewEmployeeHandler(employeeSvc)
+
 	if cfg.Env != "production" {
 		r.Get("/swagger/*", httpSwagger.WrapHandler)
 	}
 
 	r.Post("/api/auth/login", authHandler.Login)
-	r.Get("/api/devices", deviceHandler.SearchDevices)
+	r.Get("/api/devices", deviceHandler.GetDevices)
 
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.Authenticate(cfg.JWTSecret))
@@ -52,9 +56,12 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 		r.Get("/api/dictionaries", dictHandler.GetDictionaries)
 
 		r.Get("/api/departments", deptHandler.GetDepartments)
-		r.Post("/api/departments", deptHandler.PostDepartments)
+		r.Post("/api/departments", deptHandler.PostDepartment)
 
-		r.Post("/api/devices", deviceHandler.RegisterDevice)
+		r.Get("/api/employees", employeeHandler.GetEmployees)
+		r.Post("/api/employees", employeeHandler.PostEmployee)
+
+		r.Post("/api/devices", deviceHandler.PostDevice)
 	})
 
 	return r

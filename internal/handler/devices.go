@@ -18,7 +18,7 @@ func NewDeviceHandler(s *service.DeviceService) *DeviceHandler {
 	return &DeviceHandler{svc: s}
 }
 
-// SearchDevices godoc
+// GetDevices 	godoc
 // @Summary 	Поиск устройств
 // @Tags        devices
 // @Param 		accounting_number 	query string false "Учетный номер"
@@ -27,7 +27,7 @@ func NewDeviceHandler(s *service.DeviceService) *DeviceHandler {
 // @Success 	200 {array} model.Device
 // @Failure 	400 {object} model.ErrorResponse
 // @Router 		/api/devices [get]
-func (h *DeviceHandler) SearchDevices(w http.ResponseWriter, r *http.Request) {
+func (h *DeviceHandler) GetDevices(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	number := q.Get("accounting_number")
 	lastName := q.Get("last_name")
@@ -35,7 +35,7 @@ func (h *DeviceHandler) SearchDevices(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case number != "":
-		device, err := h.svc.SearchByAccountingNumber(r.Context(), number)
+		device, err := h.svc.GetByAccountingNumber(r.Context(), number)
 		if err != nil {
 			if errors.Is(err, service.ErrNotFound) {
 				writeError(w, http.StatusNotFound, err)
@@ -47,7 +47,7 @@ func (h *DeviceHandler) SearchDevices(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, device)
 
 	case lastName != "":
-		devices, err := h.svc.SearchByLastName(r.Context(), lastName)
+		devices, err := h.svc.GetByLastName(r.Context(), lastName)
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, err)
 			return
@@ -60,7 +60,7 @@ func (h *DeviceHandler) SearchDevices(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, fmt.Errorf("department_id должен быть числом"))
 			return
 		}
-		devices, err := h.svc.SearchByDepartment(r.Context(), deptID)
+		devices, err := h.svc.GetByDepartment(r.Context(), deptID)
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, err)
 			return
@@ -72,23 +72,23 @@ func (h *DeviceHandler) SearchDevices(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// RegisterDevice godoc
+// PostDevice godoc
 // @Summary 	Регистрация устройств
 // @Tags        devices
 // @Security    BearerAuth
-// @Param 		body body 		model.RegisterDeviceRequest true "Данные об устройстве"
+// @Param 		body body 		model.PostDeviceRequest true "Данные об устройстве"
 // @Success 	201 {object} 	model.RegisterResponse
 // @Failure 	400 {object} 	model.ErrorResponse
 // @Router 		/api/devices [post]
-func (h *DeviceHandler) RegisterDevice(w http.ResponseWriter, r *http.Request) {
-	var req model.RegisterDeviceRequest
+func (h *DeviceHandler) PostDevice(w http.ResponseWriter, r *http.Request) {
+	var req model.PostDeviceRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
 
-	id, err := h.svc.RegisterDevice(r.Context(), &req)
+	id, err := h.svc.PostDevice(r.Context(), &req)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return

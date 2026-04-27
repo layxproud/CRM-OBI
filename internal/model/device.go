@@ -25,7 +25,7 @@ type Device struct {
 
 // Запрос на регистрацию
 
-type RegisterDeviceRequest struct {
+type PostDeviceRequest struct {
 	JournalID    int     `json:"journal_id"`
 	EmployeeID   int     `json:"employee_id"`
 	SerialNumber *string `json:"serial_number,omitempty"`

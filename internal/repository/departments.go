@@ -33,12 +33,11 @@ func (r *DepartmentRepository) GetDepartments(ctx context.Context) ([]model.Depa
 	return result, rows.Err()
 }
 
-func (r *DepartmentRepository) PostDepartments(ctx context.Context, req model.PostDepartmentRequest) (*model.PostDepartmentResponse, error) {
+func (r *DepartmentRepository) PostDepartment(ctx context.Context, req *model.PostDepartmentRequest) (*model.PostDepartmentResponse, error) {
 	var resp model.PostDepartmentResponse
 	err := r.db.QueryRowContext(ctx,
 		`INSERT INTO departments (name) VALUES ($1) RETURNING id`,
-		req.Name,
-	).Scan(&resp.ID)
+		req.Name).Scan(&resp.ID)
 	if err != nil {
 		return nil, fmt.Errorf("create department: %w", err)
 	}

@@ -6,7 +6,11 @@ type Employee struct {
 	LastName     string `json:"last_name"`
 }
 
-type CreateEmployeeRequest struct {
+type PostEmployeeRequest struct {
 	DepartmentID int    `json:"department_id"`
 	LastName     string `json:"last_name"`
+}
+
+type PostEmployeeResponse struct {
+	ID int `json:"id"`
 }

@@ -20,6 +20,7 @@ func NewDepartmentHandler(s *service.DepartmentService) *DepartmentHandler {
 // @Tags         departments
 // @Security     BearerAuth
 // @Success      200  {array}  model.Department
+// @Failure 	 400  {object} model.ErrorResponse
 // @Router       /api/departments [get]
 func (h *DepartmentHandler) GetDepartments(w http.ResponseWriter, r *http.Request) {
 	depts, err := h.svc.GetDepartments(r.Context())
@@ -30,7 +31,7 @@ func (h *DepartmentHandler) GetDepartments(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, depts)
 }
 
-// PostDepartments 	godoc
+// PostDepartment 	godoc
 // @Summary      	Все отделы
 // @Tags         	departments
 // @Security     	BearerAuth
@@ -38,14 +39,14 @@ func (h *DepartmentHandler) GetDepartments(w http.ResponseWriter, r *http.Reques
 // @Success      	201   {object}  model.PostDepartmentResponse
 // @Failure      	400   {object}  model.ErrorResponse
 // @Router       	/api/departments [post]
-func (h *DepartmentHandler) PostDepartments(w http.ResponseWriter, r *http.Request) {
+func (h *DepartmentHandler) PostDepartment(w http.ResponseWriter, r *http.Request) {
 	var req model.PostDepartmentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
 
-	resp, err := h.svc.PostDepartments(r.Context(), req)
+	resp, err := h.svc.PostDepartment(r.Context(), req)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return

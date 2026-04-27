@@ -18,8 +18,8 @@ func NewDeviceService(repo *repository.DeviceRepository) *DeviceService {
 	return &DeviceService{repo: repo}
 }
 
-func (s *DeviceService) SearchByAccountingNumber(ctx context.Context, number string) (*model.Device, error) {
-	device, err := s.repo.SearchByAccountingNumber(ctx, number)
+func (s *DeviceService) GetByAccountingNumber(ctx context.Context, number string) (*model.Device, error) {
+	device, err := s.repo.GetByAccountingNumber(ctx, number)
 	if err != nil {
 		return nil, err
 	}
@@ -31,36 +31,36 @@ func (s *DeviceService) SearchByAccountingNumber(ctx context.Context, number str
 	return device, nil
 }
 
-func (s *DeviceService) SearchByLastName(ctx context.Context, lastName string) ([]model.Device, error) {
-	return s.repo.SearchByLastName(ctx, lastName)
+func (s *DeviceService) GetByLastName(ctx context.Context, lastName string) ([]model.Device, error) {
+	return s.repo.GetByLastName(ctx, lastName)
 }
 
-func (s *DeviceService) SearchByDepartment(ctx context.Context, deptID int) ([]model.Device, error) {
-	return s.repo.SearchByDepartment(ctx, deptID)
+func (s *DeviceService) GetByDepartment(ctx context.Context, deptID int) ([]model.Device, error) {
+	return s.repo.GetByDepartment(ctx, deptID)
 }
 
-func (s *DeviceService) RegisterDevice(ctx context.Context, req *model.RegisterDeviceRequest) (int, error) {
+func (s *DeviceService) PostDevice(ctx context.Context, req *model.PostDeviceRequest) (int, error) {
 	switch req.DeviceType {
 	case "MNI":
-		return s.registerMNI(ctx, req)
+		return s.postMNI(ctx, req)
 	case "ZMNI":
-		return s.registerZMNI(ctx, req)
+		return s.postZMNI(ctx, req)
 	case "DISK":
-		return s.registerDisk(ctx, req)
+		return s.postDisk(ctx, req)
 	default:
 		return 0, fmt.Errorf("unknown device_type")
 	}
 }
 
-func (s *DeviceService) registerMNI(ctx context.Context, req *model.RegisterDeviceRequest) (int, error) {
+func (s *DeviceService) postMNI(ctx context.Context, req *model.PostDeviceRequest) (int, error) {
 	if req.Name == nil {
 		return 0, fmt.Errorf("name is required for MNI")
 	}
 
-	return s.repo.RegisterMNI(ctx, req)
+	return s.repo.PostMNI(ctx, req)
 }
 
-func (s *DeviceService) registerZMNI(ctx context.Context, req *model.RegisterDeviceRequest) (int, error) {
+func (s *DeviceService) postZMNI(ctx context.Context, req *model.PostDeviceRequest) (int, error) {
 	if req.FactoryNumber == nil {
 		return 0, fmt.Errorf("factory_number is required for ZMNI")
 	}
@@ -71,15 +71,15 @@ func (s *DeviceService) registerZMNI(ctx context.Context, req *model.RegisterDev
 		return 0, fmt.Errorf("password is required for ZMNI")
 	}
 
-	return s.repo.RegisterZMNI(ctx, req)
+	return s.repo.PostZMNI(ctx, req)
 }
 
-func (s *DeviceService) registerDisk(ctx context.Context, req *model.RegisterDeviceRequest) (int, error) {
+func (s *DeviceService) postDisk(ctx context.Context, req *model.PostDeviceRequest) (int, error) {
 	if req.DiskType == nil {
 		return 0, fmt.Errorf("disk_type is required for disk")
 	}
 	if req.SecrecyLevel == nil {
 		return 0, fmt.Errorf("secrecy_level is required for disk")
 	}
-	return s.repo.RegisterDisk(ctx, req)
+	return s.repo.PostDisk(ctx, req)
 }
