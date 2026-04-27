@@ -23,34 +23,26 @@ type Device struct {
 	SecrecyLevel *string `json:"secrecy_level,omitempty"`
 }
 
-// Запросы на регистрацию
+// Запрос на регистрацию
 
-type RegisterMNIRequest struct {
-	JournalID          int     `json:"journal_id"`
-	EntryNumber        int     `json:"entry_number"`
-	EmployeeID         int     `json:"employee_id"`
-	SerialNumber       *string `json:"serial_number"`
-	Name               string  `json:"name"`
-	OldInventoryNumber *string `json:"old_inventory_number"`
-}
-
-type RegisterZMNIRequest struct {
-	JournalID     int     `json:"journal_id"`
-	EntryNumber   int     `json:"entry_number"`
-	EmployeeID    int     `json:"employee_id"`
-	SerialNumber  *string `json:"serial_number"`
-	FactoryNumber *string `json:"factory_number"`
-	PIN           *int    `json:"pin"`
-	Password      *string `json:"password"`
-}
-
-type RegisterDiskRequest struct {
+type RegisterDeviceRequest struct {
 	JournalID    int     `json:"journal_id"`
-	EntryNumber  int     `json:"entry_number"`
 	EmployeeID   int     `json:"employee_id"`
-	SerialNumber *string `json:"serial_number"`
-	DiskType     string  `json:"disk_type"`
-	SecrecyLevel *string `json:"secrecy_level"`
+	SerialNumber *string `json:"serial_number,omitempty"`
+	DeviceType   string  `json:"device_type"`
+
+	// MNI
+	Name               *string `json:"name,omitempty"`
+	OldInventoryNumber *string `json:"old_inventory_number,omitempty"`
+
+	// ZMNI
+	FactoryNumber *string `json:"factory_number,omitempty"`
+	PIN           *int    `json:"pin,omitempty"`
+	Password      *string `json:"password,omitempty"`
+
+	// DISK
+	DiskType     *string `json:"disk_type,omitempty"`
+	SecrecyLevel *string `json:"secrecy_level,omitempty"`
 }
 
 type UpdateStatusRequest struct {

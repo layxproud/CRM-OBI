@@ -43,7 +43,7 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	}
 
 	r.Post("/api/auth/login", authHandler.Login)
-	r.Get("/api/devices", deviceHandler.Search)
+	r.Get("/api/devices", deviceHandler.SearchDevices)
 
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.Authenticate(cfg.JWTSecret))
@@ -53,6 +53,8 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 
 		r.Get("/api/departments", deptHandler.GetDepartments)
 		r.Post("/api/departments", deptHandler.PostDepartments)
+
+		r.Post("/api/devices", deviceHandler.RegisterDevice)
 	})
 
 	return r

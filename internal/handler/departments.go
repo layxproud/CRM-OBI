@@ -34,10 +34,10 @@ func (h *DepartmentHandler) GetDepartments(w http.ResponseWriter, r *http.Reques
 // @Summary      	Все отделы
 // @Tags         	departments
 // @Security     	BearerAuth
-// @Param        body  body      model.PostDepartmentRequest  true  "Название отдела"
-// @Success      201   {object}  model.PostDepartmentResponse
-// @Failure      400   {object}  model.ErrorResponse
-// @Router       /api/departments [post]
+// @Param        	body  body      model.PostDepartmentRequest  true  "Название отдела"
+// @Success      	201   {object}  model.PostDepartmentResponse
+// @Failure      	400   {object}  model.ErrorResponse
+// @Router       	/api/departments [post]
 func (h *DepartmentHandler) PostDepartments(w http.ResponseWriter, r *http.Request) {
 	var req model.PostDepartmentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
