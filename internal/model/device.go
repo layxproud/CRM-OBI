@@ -3,7 +3,7 @@ package model
 import "time"
 
 type Device struct {
-	JournalEntryID   int       `json:"journal_entry_id"`
+	DeviceID         int       `json:"device_id"`
 	AccountingNumber string    `json:"accounting_number"`
 	DeviceType       string    `json:"device_type"`
 	SerialNumber     *string   `json:"serial_number,omitempty"`

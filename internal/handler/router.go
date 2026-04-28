@@ -46,6 +46,10 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	journalSvc := service.NewJournalService(journalRepo)
 	journalHandler := NewJournalHandler(journalSvc)
 
+	// adminRepo := repository.NewAdminRepository(db)
+	// adminSvc := service.NewAdminService(adminRepo)
+	// adminHandler := NewAdminHandler(adminSvc)
+
 	if cfg.Env != "production" {
 		r.Get("/swagger/*", httpSwagger.WrapHandler)
 	}
@@ -70,6 +74,14 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 		r.Get("/api/journals/{id}/entries", journalHandler.GetJournalEntries)
 
 		r.Post("/api/devices", deviceHandler.PostDevice)
+
+		r.Patch("/api/devices/{id}/status", deviceHandler.UpdateStatus)
+		r.Patch("/api/devices/{id}/employee", deviceHandler.UpdateEmployee)
+		r.Patch("/api/devices/{id}/sign", deviceHandler.Sign)
+
+		// r.Get("/api/admin/orphans", adminHandler.Orphans)
+		// r.Get("/api/admin/unsigned", adminHandler.Unsigned)
+		// r.Get("/api/admin/ready", adminHandler.Ready)
 	})
 
 	return r

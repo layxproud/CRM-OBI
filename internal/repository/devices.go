@@ -18,7 +18,7 @@ func NewDeviceRepository(db *sql.DB) *DeviceRepository {
 func (r *DeviceRepository) GetByAccountingNumber(ctx context.Context, number string) (*model.Device, error) {
 	var d model.Device
 	err := r.db.QueryRowContext(ctx,
-		`SELECT accounting_number, device_type, serial_number,
+		`SELECT device_id, accounting_number, device_type, serial_number,
             	status, last_name, department_name
         FROM v_devices
         WHERE accounting_number = $1`, number,
@@ -36,7 +36,7 @@ func (r *DeviceRepository) GetByAccountingNumber(ctx context.Context, number str
 
 func (r *DeviceRepository) GetByLastName(ctx context.Context, lastName string) ([]model.Device, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT accounting_number, device_type, serial_number,
+		`SELECT device_id, accounting_number, device_type, serial_number,
 				status, last_name, department_name
         FROM v_active_devices
         WHERE last_name ILIKE $1
@@ -50,7 +50,7 @@ func (r *DeviceRepository) GetByLastName(ctx context.Context, lastName string) (
 
 func (r *DeviceRepository) GetByDepartment(ctx context.Context, deptID int) ([]model.Device, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT accounting_number, device_type, serial_number,
+		`SELECT device_id, accounting_number, device_type, serial_number,
 				status, last_name, department_name
         FROM v_active_devices
         WHERE department_id = $1
@@ -188,12 +188,48 @@ func (r *DeviceRepository) PostDisk(ctx context.Context, req *model.PostDeviceRe
 	return deviceID, nil
 }
 
+func (r *DeviceRepository) Sign(ctx context.Context, deviceID int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+
+	_, err = tx.ExecContext(ctx,
+		`UPDATE devices SET status = 'ACTIVE' WHERE id = $1`, deviceID)
+	if err != nil {
+		return fmt.Errorf("update status: %w", err)
+	}
+
+	_, err = tx.ExecContext(ctx,
+		`UPDATE journal_entries SET signed = TRUE
+	WHERE device_id = $1 AND signed = FALSE`, deviceID)
+	if err != nil {
+		return fmt.Errorf("update signed: %w", err)
+	}
+
+	return tx.Commit()
+}
+
+func (r *DeviceRepository) UpdateStatus(ctx context.Context, deviceID int, req *model.UpdateStatusRequest) error {
+	_, err := r.db.ExecContext(ctx,
+		`UPDATE devices SET status = $1 WHERE id = $2`, req.Status, deviceID)
+	return err
+}
+
+func (r *DeviceRepository) UpdateEmployee(ctx context.Context, deviceID int, req *model.UpdateEmployeeRequest) error {
+	_, err := r.db.ExecContext(ctx,
+		`UPDATE journal_entries SET employee_id = $1 WHERE device_id = $2`,
+		req.EmployeeID, deviceID)
+	return err
+}
+
 func scanDevices(rows *sql.Rows) ([]model.Device, error) {
 	var result []model.Device
 	for rows.Next() {
 		var d model.Device
 		if err := rows.Scan(
-			&d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
+			&d.DeviceID, &d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
 			&d.Status, &d.LastName, &d.DepartmentName,
 		); err != nil {
 			return nil, fmt.Errorf("scan device: %w", err)

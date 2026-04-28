@@ -10,6 +10,11 @@ import (
 
 var ErrNotFound = errors.New("not found")
 
+var validStatuses = map[string]bool{
+	"READY": true, "ACTIVE": true, "RETURNED": true,
+	"TRANSFERRED": true, "DESTROYED": true, "WRITTEN_OFF": true,
+}
+
 type DeviceService struct {
 	repo *repository.DeviceRepository
 }
@@ -82,4 +87,19 @@ func (s *DeviceService) postDisk(ctx context.Context, req *model.PostDeviceReque
 		return 0, fmt.Errorf("secrecy_level is required for disk")
 	}
 	return s.repo.PostDisk(ctx, req)
+}
+
+func (s *DeviceService) Sign(ctx context.Context, id int) error {
+	return s.repo.Sign(ctx, id)
+}
+
+func (s *DeviceService) UpdateStatus(ctx context.Context, deviceID int, req *model.UpdateStatusRequest) error {
+	if !validStatuses[req.Status] {
+		return fmt.Errorf("недопустимый статус: %s", req.Status)
+	}
+	return s.repo.UpdateStatus(ctx, deviceID, req)
+}
+
+func (s *DeviceService) UpdateEmployee(ctx context.Context, deviceID int, req *model.UpdateEmployeeRequest) error {
+	return s.repo.UpdateEmployee(ctx, deviceID, req)
 }

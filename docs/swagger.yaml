@@ -19,6 +19,8 @@ definitions:
         type: string
       department_name:
         type: string
+      device_id:
+        type: integer
       device_type:
         type: string
       disk_type:
@@ -27,8 +29,6 @@ definitions:
       factory_number:
         description: ЗМНИ
         type: string
-      journal_entry_id:
-        type: integer
       last_name:
         type: string
       mni_name:
@@ -188,6 +188,16 @@ definitions:
       device_id:
         type: integer
     type: object
+  model.UpdateEmployeeRequest:
+    properties:
+      employee_id:
+        type: integer
+    type: object
+  model.UpdateStatusRequest:
+    properties:
+      status:
+        type: string
+    type: object
 info:
   contact: {}
 paths:
@@ -301,6 +311,78 @@ paths:
       security:
       - BearerAuth: []
       summary: Регистрация устройства
+      tags:
+      - devices
+  /api/devices/{id}/employee:
+    patch:
+      parameters:
+      - description: ID устройства
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Новый владелец устройства
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateEmployeeRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Переписать устройство на другого сотрудника
+      tags:
+      - devices
+  /api/devices/{id}/sign:
+    patch:
+      parameters:
+      - description: ID устройства
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Выдать устройство (подпись + статус ACTIVE)
+      tags:
+      - devices
+  /api/devices/{id}/status:
+    patch:
+      parameters:
+      - description: ID устройства
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Новый статус устройства
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateStatusRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Изменить статус устройства
       tags:
       - devices
   /api/dictionaries:

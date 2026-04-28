@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type DeviceHandler struct {
@@ -97,4 +99,84 @@ func (h *DeviceHandler) PostDevice(w http.ResponseWriter, r *http.Request) {
 	resp := model.RegisterResponse{DeviceID: id}
 
 	writeJSON(w, http.StatusCreated, resp)
+}
+
+// Sign godoc
+// @Summary      Выдать устройство (подпись + статус ACTIVE)
+// @Tags         devices
+// @Security     BearerAuth
+// @Param        id   path  int  true  "ID устройства"
+// @Success      204
+// @Failure      400  {object}  model.ErrorResponse
+// @Router       /api/devices/{id}/sign [patch]
+func (h *DeviceHandler) Sign(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("id должен быть числом"))
+		return
+	}
+
+	if err := h.svc.Sign(r.Context(), id); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// UpdateStatus godoc
+// @Summary      Изменить статус устройства
+// @Tags         devices
+// @Security     BearerAuth
+// @Param        id   path  int  true  "ID устройства"
+// @Param 		 body body 	model.UpdateStatusRequest true "Новый статус устройства"
+// @Success      204
+// @Failure      400  {object}  model.ErrorResponse
+// @Router       /api/devices/{id}/status [patch]
+func (h *DeviceHandler) UpdateStatus(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("id должен быть числом"))
+		return
+	}
+
+	var req model.UpdateStatusRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("invalid request body"))
+		return
+	}
+
+	if err := h.svc.UpdateStatus(r.Context(), id, &req); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// UpdateEmployee godoc
+// @Summary      Переписать устройство на другого сотрудника
+// @Tags         devices
+// @Security     BearerAuth
+// @Param        id   path  int  true  "ID устройства"
+// @Param 		 body body 	model.UpdateEmployeeRequest true "Новый владелец устройства"
+// @Success      204
+// @Failure      400  {object}  model.ErrorResponse
+// @Router       /api/devices/{id}/employee [patch]
+func (h *DeviceHandler) UpdateEmployee(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("id должен быть числом"))
+		return
+	}
+
+	var req model.UpdateEmployeeRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("invalid request body"))
+		return
+	}
+
+	if err := h.svc.UpdateEmployee(r.Context(), id, &req); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

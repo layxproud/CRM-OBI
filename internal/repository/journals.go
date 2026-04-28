@@ -53,8 +53,8 @@ func (r *JournalRepository) PostJournal(ctx context.Context, req *model.PostJour
 
 func (r *JournalRepository) GetJournalEntries(ctx context.Context, id int) ([]model.Device, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT accounting_number, device_type, serial_number, 
-		status, last_name, department_name
+		`SELECT device_id, accounting_number, device_type, serial_number, 
+				status, last_name, department_name
 		FROM v_devices
 		WHERE journal_id = $1
 		ORDER BY entry_number`, id)
@@ -67,7 +67,7 @@ func (r *JournalRepository) GetJournalEntries(ctx context.Context, id int) ([]mo
 	for rows.Next() {
 		var d model.Device
 		if err := rows.Scan(
-			&d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
+			&d.DeviceID, &d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
 			&d.Status, &d.LastName, &d.DepartmentName,
 		); err != nil {
 			return nil, fmt.Errorf("scan device: %w", err)
