@@ -196,6 +196,20 @@ definitions:
       id:
         type: string
     type: object
+  model.PostUserRequest:
+    properties:
+      password:
+        type: string
+      role:
+        type: string
+      username:
+        type: string
+    type: object
+  model.PostUserResponse:
+    properties:
+      id:
+        type: integer
+    type: object
   model.RegisterResponse:
     properties:
       device_id:
@@ -573,6 +587,29 @@ paths:
       summary: Записи конкретного журнала
       tags:
       - journals
+  /api/users:
+    post:
+      parameters:
+      - description: Данные пользователя
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostUserRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.PostUserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавление пользователя
+      tags:
+      - users
 securityDefinitions:
   BearerAuth:
     in: header

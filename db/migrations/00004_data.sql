@@ -20,19 +20,9 @@ INSERT INTO journals (name, journal_number, journal_type) VALUES
     ('Журнал учёта ЗМНИ',    '10/003', 'ZMNI'),
     ('Журнал учёта дисков',  '10/004', 'DISK');
  
--- Администратор системы
--- Пароль: 'password' — сменить перед деплоем в продакшен
-INSERT INTO users (username, password_hash, role)
-VALUES ('admin', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
- 
 -- =========================
 -- Тестовые устройства
 -- =========================
--- Паттерн: три CTE в одном запросе.
--- dev — вставляет в devices и возвращает id,
--- sub — вставляет в таблицу подтипа используя id из dev,
--- финальный INSERT — вставляет journal_entry.
--- Никаких хардкодов id и отдельных SELECT по serial_number.
  
 -- МНИ #1: Иванов, ACTIVE, подписано → учётный номер 10/001/1
 WITH dev AS (
@@ -110,4 +100,3 @@ DELETE FROM devices;
 DELETE FROM journals;
 DELETE FROM employees;
 DELETE FROM departments;
-DELETE FROM users;

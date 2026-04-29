@@ -5,7 +5,9 @@ import (
 	"crm-obi/internal/config"
 	"crm-obi/internal/database"
 	"crm-obi/internal/handler"
+	"database/sql"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
@@ -16,6 +18,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/pressly/goose/v3"
 	"github.com/rs/zerolog/log"
+	"golang.org/x/crypto/bcrypt"
 )
 
 // @securityDefinitions.apikey BearerAuth
@@ -39,6 +42,10 @@ func main() {
 		log.Fatal().Err(err).Msg("migrations error")
 	}
 	log.Info().Msg("migrations applied")
+
+	if err := ensureAdminExists(db, cfg); err != nil {
+		log.Fatal().Err(err).Msg("create admin error")
+	}
 
 	router := handler.NewRouter(db, cfg)
 
@@ -68,4 +75,23 @@ func main() {
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Error().Err(err).Msg("shutdown error")
 	}
+}
+
+func ensureAdminExists(db *sql.DB, cfg *config.Config) error {
+	var count int
+	db.QueryRow(`SELECT COUNT(*) FROM users WHERE role = 'admin'`).Scan(&count)
+	if count > 0 {
+		return nil
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(cfg.AdminPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("hash password: %w", err)
+	}
+
+	_, err = db.Exec(
+		`INSERT INTO users (username, password_hash, role) VALUES ($1, $2, 'admin')`,
+		cfg.AdminUsername, string(hash),
+	)
+	return err
 }

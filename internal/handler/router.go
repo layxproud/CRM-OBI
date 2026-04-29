@@ -50,6 +50,10 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	adminSvc := service.NewAdminService(adminRepo)
 	adminHandler := NewAdminHandler(adminSvc)
 
+	userRepo := repository.NewUserRepository(db)
+	userSvc := service.NewUserService(userRepo)
+	userHandler := NewUserHandler(userSvc)
+
 	if cfg.Env != "production" {
 		r.Get("/swagger/*", httpSwagger.WrapHandler)
 	}
@@ -82,6 +86,8 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 		r.Get("/api/admin/orphans", adminHandler.GetOrphans)
 		r.Get("/api/admin/unsigned", adminHandler.GetUnsigned)
 		r.Get("/api/admin/ready", adminHandler.GetReady)
+
+		r.Post("/api/users", userHandler.PostUser)
 	})
 
 	return r
