@@ -62,17 +62,5 @@ func (r *JournalRepository) GetJournalEntries(ctx context.Context, id int) ([]mo
 		return nil, fmt.Errorf("GetJournalEntries: %w", err)
 	}
 	defer rows.Close()
-
-	var result []model.Device
-	for rows.Next() {
-		var d model.Device
-		if err := rows.Scan(
-			&d.DeviceID, &d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
-			&d.Status, &d.LastName, &d.DepartmentName,
-		); err != nil {
-			return nil, fmt.Errorf("scan device: %w", err)
-		}
-		result = append(result, d)
-	}
-	return result, rows.Err()
+	return scanDevices(rows)
 }
