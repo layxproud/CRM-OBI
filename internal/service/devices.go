@@ -23,25 +23,8 @@ func NewDeviceService(repo *repository.DeviceRepository) *DeviceService {
 	return &DeviceService{repo: repo}
 }
 
-func (s *DeviceService) GetByAccountingNumber(ctx context.Context, number string) (*model.Device, error) {
-	device, err := s.repo.GetByAccountingNumber(ctx, number)
-	if err != nil {
-		return nil, err
-	}
-
-	if device == nil {
-		return nil, ErrNotFound
-	}
-
-	return device, nil
-}
-
-func (s *DeviceService) GetByLastName(ctx context.Context, lastName string) ([]model.Device, error) {
-	return s.repo.GetByLastName(ctx, lastName)
-}
-
-func (s *DeviceService) GetByDepartment(ctx context.Context, deptID int) ([]model.Device, error) {
-	return s.repo.GetByDepartment(ctx, deptID)
+func (s *DeviceService) Search(ctx context.Context, number, lastName, deptIdStr string) ([]model.Device, error) {
+	return s.repo.Search(ctx, number, lastName, deptIdStr)
 }
 
 func (s *DeviceService) PostDevice(ctx context.Context, req *model.PostDeviceRequest) (int, error) {

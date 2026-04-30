@@ -4,7 +4,6 @@ import (
 	"crm-obi/internal/model"
 	"crm-obi/internal/service"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -35,43 +34,12 @@ func (h *DeviceHandler) GetDevices(w http.ResponseWriter, r *http.Request) {
 	lastName := q.Get("last_name")
 	deptIdStr := q.Get("department_id")
 
-	switch {
-	case number != "":
-		device, err := h.svc.GetByAccountingNumber(r.Context(), number)
-		if err != nil {
-			if errors.Is(err, service.ErrNotFound) {
-				writeError(w, http.StatusNotFound, err)
-				return
-			}
-			writeError(w, http.StatusInternalServerError, err)
-			return
-		}
-		writeJSON(w, http.StatusOK, device)
-
-	case lastName != "":
-		devices, err := h.svc.GetByLastName(r.Context(), lastName)
-		if err != nil {
-			writeError(w, http.StatusInternalServerError, err)
-			return
-		}
-		writeJSON(w, http.StatusOK, devices)
-
-	case deptIdStr != "":
-		deptID, err := strconv.Atoi(deptIdStr)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, fmt.Errorf("department_id должен быть числом"))
-			return
-		}
-		devices, err := h.svc.GetByDepartment(r.Context(), deptID)
-		if err != nil {
-			writeError(w, http.StatusInternalServerError, err)
-			return
-		}
-		writeJSON(w, http.StatusOK, devices)
-
-	default:
-		writeError(w, http.StatusBadRequest, fmt.Errorf("укажите accounting_number, last_name или department_id"))
+	devices, err := h.svc.Search(r.Context(), number, lastName, deptIdStr)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
 	}
+	writeJSON(w, http.StatusOK, devices)
 }
 
 // PostDevice godoc

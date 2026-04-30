@@ -15,48 +15,18 @@ func NewDeviceRepository(db *sql.DB) *DeviceRepository {
 	return &DeviceRepository{db: db}
 }
 
-func (r *DeviceRepository) GetByAccountingNumber(ctx context.Context, number string) (*model.Device, error) {
-	var d model.Device
-	err := r.db.QueryRowContext(ctx,
-		`SELECT device_id, accounting_number, device_type, serial_number,
-            	status, last_name, department_name
-        FROM v_devices
-        WHERE accounting_number = $1`, number,
-	).Scan(&d.DeviceID, &d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
-		&d.Status, &d.LastName, &d.DepartmentName)
-
-	if err == sql.ErrNoRows {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("GetByAccountingNumber: %w", err)
-	}
-	return &d, nil
-}
-
-func (r *DeviceRepository) GetByLastName(ctx context.Context, lastName string) ([]model.Device, error) {
+func (r *DeviceRepository) Search(ctx context.Context, number, lastName, deptIdStr string) ([]model.Device, error) {
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT device_id, accounting_number, device_type, serial_number,
 				status, last_name, department_name
         FROM v_active_devices
-        WHERE last_name ILIKE $1
-		ORDER BY last_name, accounting_number`, "%"+lastName+"%")
+        WHERE 
+			($1 = '' OR accounting_number = $1)
+			AND ($2 = '' OR last_name ILIKE '%' || $2 || '%')
+			AND ($3 = '' OR department_id::text = $3)
+		ORDER BY last_name, accounting_number`, number, lastName, deptIdStr)
 	if err != nil {
-		return nil, fmt.Errorf("GetByLastName: %w", err)
-	}
-	defer rows.Close()
-	return scanDevices(rows)
-}
-
-func (r *DeviceRepository) GetByDepartment(ctx context.Context, deptID int) ([]model.Device, error) {
-	rows, err := r.db.QueryContext(ctx,
-		`SELECT device_id, accounting_number, device_type, serial_number,
-				status, last_name, department_name
-        FROM v_active_devices
-        WHERE department_id = $1
-		ORDER BY last_name, accounting_number`, deptID)
-	if err != nil {
-		return nil, fmt.Errorf("GetByDepartment: %w", err)
+		return nil, fmt.Errorf("Search: %w", err)
 	}
 	defer rows.Close()
 	return scanDevices(rows)
