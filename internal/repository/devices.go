@@ -22,7 +22,7 @@ func (r *DeviceRepository) GetByAccountingNumber(ctx context.Context, number str
             	status, last_name, department_name
         FROM v_devices
         WHERE accounting_number = $1`, number,
-	).Scan(&d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
+	).Scan(&d.DeviceID, &d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
 		&d.Status, &d.LastName, &d.DepartmentName)
 
 	if err == sql.ErrNoRows {
