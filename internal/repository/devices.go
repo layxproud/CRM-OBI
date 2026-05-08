@@ -43,8 +43,8 @@ func (r *DeviceRepository) PostMNI(ctx context.Context, req *model.PostDeviceReq
 
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO devices (device_type, serial_number)
-		VALUES ('MNI', $1) RETURNING id`,
-		req.SerialNumber).Scan(&deviceID)
+		VALUES ($1, $2) RETURNING id`,
+		req.DeviceType, req.SerialNumber).Scan(&deviceID)
 	if err != nil {
 		return 0, fmt.Errorf("insert device: %w", err)
 	}
@@ -84,8 +84,8 @@ func (r *DeviceRepository) PostZMNI(ctx context.Context, req *model.PostDeviceRe
 	var deviceID int
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO devices (device_type, serial_number)
-		VALUES ('ZMNI', $1) RETURNING id`,
-		req.SerialNumber).Scan(&deviceID)
+		VALUES ($1, $2) RETURNING id`,
+		req.DeviceType, req.SerialNumber).Scan(&deviceID)
 	if err != nil {
 		return 0, fmt.Errorf("insert device: %w", err)
 	}
@@ -126,9 +126,9 @@ func (r *DeviceRepository) PostDisk(ctx context.Context, req *model.PostDeviceRe
 	var deviceID int
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO devices (device_type)
-		VALUES ('ZMNI') 
+		VALUES ($1) 
 		RETURNING id`,
-		req.SerialNumber).Scan(&deviceID)
+		req.DeviceType).Scan(&deviceID)
 	if err != nil {
 		return 0, fmt.Errorf("insert device: %w", err)
 	}

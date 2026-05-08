@@ -65,8 +65,8 @@ SELECT 3, 1, id, 3, TRUE FROM dev;
  
 -- Диск #1: Козлова, ACTIVE, гриф ДСП → учётный номер 10/004/1
 WITH dev AS (
-    INSERT INTO devices (device_type, serial_number, status)
-    VALUES ('DISK', 'SN-DISK-001', 'ACTIVE')
+    INSERT INTO devices (device_type, status)
+    VALUES ('DISK', 'ACTIVE')
     RETURNING id
 ),
 sub AS (
