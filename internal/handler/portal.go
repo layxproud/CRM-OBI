@@ -201,3 +201,16 @@ func (h *PortalHandler) DeleteDocument(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *PortalHandler) ServeDocument(w http.ResponseWriter, r *http.Request) {
+	file := chi.URLParam(r, "file")
+
+	http.ServeFile(w, r, "./storage/documents/"+file)
+}
+
+func (h *PortalHandler) DownloadDocument(w http.ResponseWriter, r *http.Request) {
+	file := chi.URLParam(r, "file")
+
+	w.Header().Set("Content-Disposition", "attachment; filename="+file)
+	http.ServeFile(w, r, "./storage/documents/"+file)
+}

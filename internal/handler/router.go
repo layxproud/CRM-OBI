@@ -65,8 +65,11 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	r.Post("/api/auth/login", authHandler.Login)
 	r.Get("/api/devices", deviceHandler.GetDevices)
 
-	r.Get("/api/portal/documents", portalHandler.GetDocuments)
 	r.Get("/api/portal/news", portalHandler.GetNews)
+
+	r.Get("/api/portal/documents", portalHandler.GetDocuments)
+	r.Get("/api/files/{file}", portalHandler.ServeDocument)
+	r.Get("/api/download/{file}", portalHandler.DownloadDocument)
 
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.Authenticate(cfg.JWTSecret))
@@ -101,8 +104,8 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 		r.Delete("/api/portal/news/{id}", portalHandler.DeleteNews)
 
 		r.Post("/api/portal/documents", portalHandler.PostDocument)
-		r.Patch("/api/portal/document/{id}", portalHandler.UpdateDocument)
-		r.Delete("/api/portal/document/{id}", portalHandler.DeleteDocument)
+		r.Patch("/api/portal/documents/{id}", portalHandler.UpdateDocument)
+		r.Delete("/api/portal/documents/{id}", portalHandler.DeleteDocument)
 	})
 
 	return r
