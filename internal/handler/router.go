@@ -26,6 +26,10 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	authSvc := service.NewAuthService(authRepo, cfg.JWTSecret)
 	authHandler := NewAuthHandler(authSvc)
 
+	portalRepo := repository.NewPortalRepository(db)
+	portalSvc := service.NewPortalService(portalRepo)
+	portalHandler := NewPortalHandler(portalSvc)
+
 	deviceRepo := repository.NewDeviceRepository(db)
 	deviceSvc := service.NewDeviceService(deviceRepo)
 	deviceHandler := NewDeviceHandler(deviceSvc)
@@ -61,6 +65,9 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	r.Post("/api/auth/login", authHandler.Login)
 	r.Get("/api/devices", deviceHandler.GetDevices)
 
+	r.Get("/api/portal/documents", portalHandler.GetDocuments)
+	r.Get("/api/portal/news", portalHandler.GetNews)
+
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.Authenticate(cfg.JWTSecret))
 		r.Use(middleware.RequireAdmin)
@@ -88,6 +95,14 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 		r.Get("/api/admin/ready", adminHandler.GetReady)
 
 		r.Post("/api/users", userHandler.PostUser)
+
+		r.Post("/api/portal/news", portalHandler.PostNews)
+		r.Patch("/api/portal/news/{id}", portalHandler.UpdateNews)
+		r.Delete("/api/portal/news/{id}", portalHandler.DeleteNews)
+
+		r.Post("/api/portal/documents", portalHandler.PostDocument)
+		r.Patch("/api/portal/document/{id}", portalHandler.UpdateDocument)
+		r.Delete("/api/portal/document/{id}", portalHandler.DeleteDocument)
 	})
 
 	return r

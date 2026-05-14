@@ -154,7 +154,25 @@ CREATE TABLE disk_devices (
     disk_type     TEXT NOT NULL REFERENCES disk_types(code),
     secrecy_level TEXT REFERENCES secrecy_levels(code)
 );
- 
+
+-- =========================
+-- ДАННЫЕ ДЛЯ ПОРТАЛА
+-- =========================
+
+CREATE TABLE portal_news (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    excerpt TEXT,
+    content TEXT,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE portal_documents (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    type TEXT CHECK (type IN ('view', 'download')) NOT NULL,
+    link TEXT NOT NULL
+);
  
 -- =========================
 -- ИНДЕКСЫ
@@ -171,6 +189,8 @@ CREATE INDEX idx_employees_department     ON employees(department_id);
 
 -- +goose Down
 
+DROP TABLE IF EXISTS portal_documents;
+DROP TABLE IF EXISTS portal_news;
 DROP TABLE IF EXISTS disk_devices;
 DROP TABLE IF EXISTS zmni_devices;
 DROP TABLE IF EXISTS mni_devices;

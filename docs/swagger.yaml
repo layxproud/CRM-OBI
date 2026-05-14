@@ -72,6 +72,17 @@ definitions:
           $ref: '#/definitions/model.CodeDescription'
         type: array
     type: object
+  model.Document:
+    properties:
+      id:
+        type: integer
+      link:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
   model.Employee:
     properties:
       department_id:
@@ -117,6 +128,19 @@ definitions:
   model.LoginResponse:
     properties:
       token:
+        type: string
+    type: object
+  model.News:
+    properties:
+      content:
+        type: string
+      created_at:
+        type: string
+      excerpt:
+        type: string
+      id:
+        type: integer
+      title:
         type: string
     type: object
   model.OrphanDevice:
@@ -170,6 +194,20 @@ definitions:
       serial_number:
         type: string
     type: object
+  model.PostDocumentRequest:
+    properties:
+      link:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+  model.PostDocumentResponse:
+    properties:
+      id:
+        type: integer
+    type: object
   model.PostEmployeeRequest:
     properties:
       department_id:
@@ -196,6 +234,20 @@ definitions:
       id:
         type: string
     type: object
+  model.PostNewsRequest:
+    properties:
+      content:
+        type: string
+      excerpt:
+        type: string
+      title:
+        type: string
+    type: object
+  model.PostNewsResponse:
+    properties:
+      id:
+        type: integer
+    type: object
   model.PostUserRequest:
     properties:
       password:
@@ -219,6 +271,15 @@ definitions:
     properties:
       employee_id:
         type: integer
+    type: object
+  model.UpdateNewsRequest:
+    properties:
+      content:
+        type: string
+      excerpt:
+        type: string
+      title:
+        type: string
     type: object
   model.UpdateStatusRequest:
     properties:
@@ -587,6 +648,176 @@ paths:
       summary: Записи конкретного журнала
       tags:
       - journals
+  /api/portal/documents:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Document'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Регламенты и НПА
+      tags:
+      - portal
+    post:
+      parameters:
+      - description: Новый документ
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostDocumentRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.PostDocumentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавление документа
+      tags:
+      - portal
+  /api/portal/documents/{id}:
+    delete:
+      parameters:
+      - description: ID документа
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удаление документа
+      tags:
+      - portal
+    patch:
+      parameters:
+      - description: ID документа
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Новые данные
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostDocumentRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отредактировать документ
+      tags:
+      - portal
+  /api/portal/news:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.News'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Все новости
+      tags:
+      - portal
+    post:
+      parameters:
+      - description: Новая новость
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PostNewsRequest'
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.PostNewsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавление новости
+      tags:
+      - portal
+  /api/portal/news/{id}:
+    delete:
+      parameters:
+      - description: ID новости
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удаление новости
+      tags:
+      - portal
+    patch:
+      parameters:
+      - description: ID новости
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Новые данные
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateNewsRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отредактировать новость
+      tags:
+      - portal
   /api/users:
     post:
       parameters:
