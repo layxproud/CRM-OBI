@@ -1,4 +1,24 @@
 definitions:
+  model.AuditEntry:
+    properties:
+      action:
+        type: string
+      created_at:
+        type: string
+      entity:
+        type: string
+      entity_id:
+        type: integer
+      id:
+        type: integer
+      new_value:
+        type: string
+      old_value:
+        type: string
+      username:
+        description: имя пользователя, не id
+        type: string
+    type: object
   model.CodeDescription:
     properties:
       code:
@@ -481,6 +501,34 @@ paths:
       summary: Переписать устройство на другого сотрудника
       tags:
       - devices
+  /api/devices/{id}/history:
+    get:
+      parameters:
+      - description: ID устройства
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.AuditEntry'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: История изменений устройства
+      tags:
+      - audit
   /api/devices/{id}/sign:
     patch:
       parameters:

@@ -49,3 +49,11 @@ func RequireAdmin(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
+
+func UserIDFromContext(ctx context.Context) int {
+	claims, ok := ctx.Value(ClaimsKey).(*model.Claims)
+	if !ok {
+		return 0
+	}
+	return claims.UserID
+}

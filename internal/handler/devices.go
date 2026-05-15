@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"crm-obi/internal/middleware"
 	"crm-obi/internal/model"
 	"crm-obi/internal/service"
 	"encoding/json"
@@ -113,7 +114,8 @@ func (h *DeviceHandler) UpdateStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.svc.UpdateStatus(r.Context(), id, &req); err != nil {
+	userID := middleware.UserIDFromContext(r.Context())
+	if err := h.svc.UpdateStatus(r.Context(), id, req.Status, userID); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
@@ -142,7 +144,8 @@ func (h *DeviceHandler) UpdateEmployee(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.svc.UpdateEmployee(r.Context(), id, &req); err != nil {
+	userID := middleware.UserIDFromContext(r.Context())
+	if err := h.svc.UpdateEmployee(r.Context(), id, req.EmployeeID, userID); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}

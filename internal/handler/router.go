@@ -22,6 +22,10 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	r.Use(chiMiddleware.RealIP)
 	r.Use(chiMiddleware.RequestID)
 
+	auditRepo := repository.NewAuditRepository(db)
+	auditSvc := service.NewAuditService(auditRepo)
+	auditHandler := NewAuditHandler(auditSvc)
+
 	authRepo := repository.NewAuthRepository(db)
 	authSvc := service.NewAuthService(authRepo, cfg.JWTSecret)
 	authHandler := NewAuthHandler(authSvc)
@@ -30,21 +34,21 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 	portalSvc := service.NewPortalService(portalRepo)
 	portalHandler := NewPortalHandler(portalSvc)
 
-	deviceRepo := repository.NewDeviceRepository(db)
-	deviceSvc := service.NewDeviceService(deviceRepo)
-	deviceHandler := NewDeviceHandler(deviceSvc)
-
 	dictRepo := repository.NewDictionaryRepository(db)
 	dictSvc := service.NewDictionaryService(dictRepo)
 	dictHandler := NewDictionaryHandler(dictSvc)
+
+	employeeRepo := repository.NewEmployeeRepository(db)
+	employeeSvc := service.NewEmployeeService(employeeRepo)
+	employeeHandler := NewEmployeeHandler(employeeSvc)
 
 	deptRepo := repository.NewDepartmentRepository(db)
 	deptSvc := service.NewDepartmentService(deptRepo)
 	deptHandler := NewDepartmentHandler(deptSvc)
 
-	employeeRepo := repository.NewEmployeeRepository(db)
-	employeeSvc := service.NewEmployeeService(employeeRepo)
-	employeeHandler := NewEmployeeHandler(employeeSvc)
+	deviceRepo := repository.NewDeviceRepository(db)
+	deviceSvc := service.NewDeviceService(deviceRepo, auditRepo, employeeRepo)
+	deviceHandler := NewDeviceHandler(deviceSvc)
 
 	journalRepo := repository.NewJournalRepository(db)
 	journalSvc := service.NewJournalService(journalRepo)
@@ -92,6 +96,7 @@ func NewRouter(db *sql.DB, cfg *config.Config) http.Handler {
 		r.Patch("/api/devices/{id}/status", deviceHandler.UpdateStatus)
 		r.Patch("/api/devices/{id}/employee", deviceHandler.UpdateEmployee)
 		r.Patch("/api/devices/{id}/sign", deviceHandler.Sign)
+		r.Get("/api/devices/{id}/history", auditHandler.GetByDevice)
 
 		r.Get("/api/admin/orphans", adminHandler.GetOrphans)
 		r.Get("/api/admin/unsigned", adminHandler.GetUnsigned)

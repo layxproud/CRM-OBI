@@ -173,22 +173,38 @@ CREATE TABLE portal_documents (
     type TEXT CHECK (type IN ('view', 'download')) NOT NULL,
     link TEXT NOT NULL
 );
- 
+
+-- =========================
+-- АУДИТ ДАННЫХ
+-- =========================
+CREATE TABLE audit_log(
+    id SERIAL PRIMARY KEY,
+    entity TEXT NOT NULL, -- 'device', 'journal_entry'
+    entity_id INT NOT NULL, -- id устройства или записи
+    action TEXT NOT NULL, -- 'status_changed', 'employee_changed', 'registered', 'signed'
+    old_value TEXT,
+    new_value TEXT,
+    user_id INT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
 -- =========================
 -- ИНДЕКСЫ
 -- =========================
- 
-CREATE INDEX idx_journal_entries_journal  ON journal_entries(journal_id);
+CREATE INDEX idx_journal_entries_journal ON journal_entries(journal_id);
 CREATE INDEX idx_journal_entries_employee ON journal_entries(employee_id);
-CREATE INDEX idx_journal_entries_device   ON journal_entries(device_id);
-CREATE INDEX idx_devices_type             ON devices(device_type);
-CREATE INDEX idx_devices_serial           ON devices(serial_number);
-CREATE INDEX idx_devices_status           ON devices(status);
-CREATE INDEX idx_employees_last_name      ON employees(last_name);
-CREATE INDEX idx_employees_department     ON employees(department_id);
+CREATE INDEX idx_journal_entries_device ON journal_entries(device_id);
+CREATE INDEX idx_devices_type ON devices(device_type);
+CREATE INDEX idx_devices_serial ON devices(serial_number);
+CREATE INDEX idx_devices_status ON devices(status);
+CREATE INDEX idx_employees_last_name ON employees(last_name);
+CREATE INDEX idx_employees_department ON employees(department_id);
+CREATE INDEX idx_audit_entity ON audit_log(entity, entity_id);
+CREATE INDEX idx_audit_user ON audit_log(user_id);
+CREATE INDEX idx_audit_time ON audit_log(created_at);
 
 -- +goose Down
-
+DROP TABLE IF EXISTS audit_log;
 DROP TABLE IF EXISTS portal_documents;
 DROP TABLE IF EXISTS portal_news;
 DROP TABLE IF EXISTS disk_devices;

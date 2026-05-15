@@ -32,6 +32,27 @@ func (r *DeviceRepository) Search(ctx context.Context, number, lastName, deptIdS
 	return scanDevices(rows)
 }
 
+func (r *DeviceRepository) GetByID(ctx context.Context, deviceID int) (*model.Device, error) {
+	var d model.Device
+	err := r.db.QueryRowContext(ctx, `
+		SELECT device_id, accounting_number, device_type, serial_number,
+		       status, last_name, department_name
+		FROM v_devices
+		WHERE device_id = $1`,
+		deviceID,
+	).Scan(
+		&d.DeviceID, &d.AccountingNumber, &d.DeviceType, &d.SerialNumber,
+		&d.Status, &d.LastName, &d.DepartmentName,
+	)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("GetByID: %w", err)
+	}
+	return &d, nil
+}
+
 func (r *DeviceRepository) PostMNI(ctx context.Context, req *model.PostDeviceRequest) (int, error) {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -181,16 +202,16 @@ func (r *DeviceRepository) Sign(ctx context.Context, deviceID int) error {
 	return tx.Commit()
 }
 
-func (r *DeviceRepository) UpdateStatus(ctx context.Context, deviceID int, req *model.UpdateStatusRequest) error {
+func (r *DeviceRepository) UpdateStatus(ctx context.Context, deviceID int, newStatus string) error {
 	_, err := r.db.ExecContext(ctx,
-		`UPDATE devices SET status = $1 WHERE id = $2`, req.Status, deviceID)
+		`UPDATE devices SET status = $1 WHERE id = $2`, newStatus, deviceID)
 	return err
 }
 
-func (r *DeviceRepository) UpdateEmployee(ctx context.Context, deviceID int, req *model.UpdateEmployeeRequest) error {
+func (r *DeviceRepository) UpdateEmployee(ctx context.Context, deviceID, employeeID int) error {
 	_, err := r.db.ExecContext(ctx,
 		`UPDATE journal_entries SET employee_id = $1 WHERE device_id = $2`,
-		req.EmployeeID, deviceID)
+		employeeID, deviceID)
 	return err
 }
 

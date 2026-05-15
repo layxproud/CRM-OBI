@@ -58,6 +58,23 @@ func (r *EmployeeRepository) GetAll(ctx context.Context) ([]model.Employee, erro
 	return result, rows.Err()
 }
 
+func (r *EmployeeRepository) GetByID(ctx context.Context, employeeID int) (*model.Employee, error) {
+	var e model.Employee
+	err := r.db.QueryRowContext(ctx, `
+		SELECT id, department_id, last_name
+		FROM employees
+		WHERE id = $1`,
+		employeeID,
+	).Scan(&e.ID, &e.DepartmentID, &e.LastName)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("GetByID: %w", err)
+	}
+	return &e, nil
+}
+
 func (r *EmployeeRepository) PostEmployee(ctx context.Context, req *model.PostEmployeeRequest) (*model.PostEmployeeResponse, error) {
 	var resp model.PostEmployeeResponse
 	err := r.db.QueryRowContext(ctx,
